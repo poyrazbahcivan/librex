@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Barcode } from "lucide-react";
@@ -43,9 +44,7 @@ export default async function SearchPage({ searchParams }: SP) {
     total = r.total;
     ms = r.ms;
   }
-  const remote = q && !vibe && page === 1 && total < 6 ? await searchOpenLibrary(q, 8) : [];
-  const known = new Set(results.map((r) => r.id));
-  const extra = remote.filter((d) => !known.has(d.key.replace("/works/", "")));
+  const askRemote = !!q && !vibe && page === 1 && total < 6;
 
   return (
     <div className="wrap py-10 sm:py-14">
@@ -84,31 +83,46 @@ export default async function SearchPage({ searchParams }: SP) {
           <Link href={`/search?q=${encodeURIComponent(q)}&page=${page + 1}`} className="pill-ghost">Next page</Link>
         </div>
       )}
-      {extra.length > 0 && (
-        <section className="mt-14">
-          <h2 className="text-xl font-black">More from Open Library</h2>
-          <p className="mt-1 text-sm text-ink-3">Not in the Librex catalog yet. Opening one adds it.</p>
-          <ul className="mt-5 divide-y-2 divide-rule border-y-2 border-rule">
-            {extra.map((d) => {
-              const id = d.key.replace("/works/", "");
-              return (
-                <li key={id}>
-                  <Link href={`/books/${id}`} className="flex items-center gap-4 py-3 hover:bg-surface">
-                    <Cover book={{ title: d.title, authors: (d.author_name ?? []).join(", "), cover_id: d.cover_i ?? null }} size="sm" />
-                    <span>
-                      <span className="block font-bold">{d.title}</span>
-                      <span className="block text-sm text-ink-3">{(d.author_name ?? []).join(", ")}{d.first_publish_year ? ` · ${d.first_publish_year}` : ""}</span>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-      {q && results.length === 0 && extra.length === 0 && !vibeError && (
-        <p className="mt-8 max-w-prose text-ink-2">Nothing matched. Check the spelling, try the author&apos;s last name, or describe the book instead.</p>
+      {askRemote ? (
+        // Streams in after the local results, so a slow Open Library never holds up the page.
+        <Suspense fallback={<p className="mt-14 text-sm text-ink-3" role="status">Checking Open Library…</p>}>
+          <MoreFromOpenLibrary q={q} known={results.map((r) => r.id)} />
+        </Suspense>
+      ) : (
+        q && results.length === 0 && !vibeError && <NothingMatched />
       )}
     </div>
+  );
+}
+
+function NothingMatched() {
+  return <p className="mt-8 max-w-prose text-ink-2">Nothing matched. Check the spelling, try the author&apos;s last name, or describe the book instead.</p>;
+}
+
+async function MoreFromOpenLibrary({ q, known }: { q: string; known: string[] }) {
+  const seen = new Set(known);
+  const extra = (await searchOpenLibrary(q, 8)).filter((d) => !seen.has(d.key.replace("/works/", "")));
+  if (extra.length === 0) return known.length === 0 ? <NothingMatched /> : null;
+  return (
+    <section className="mt-14">
+      <h2 className="text-xl font-black">More from Open Library</h2>
+      <p className="mt-1 text-sm text-ink-3">Not in the Librex catalog yet. Opening one adds it.</p>
+      <ul className="mt-5 divide-y-2 divide-rule border-y-2 border-rule">
+        {extra.map((d) => {
+          const id = d.key.replace("/works/", "");
+          return (
+            <li key={id}>
+              <Link href={`/books/${id}`} className="flex items-center gap-4 py-3 hover:bg-surface">
+                <Cover book={{ title: d.title, authors: (d.author_name ?? []).join(", "), cover_id: d.cover_i ?? null }} size="sm" />
+                <span>
+                  <span className="block font-bold">{d.title}</span>
+                  <span className="block text-sm text-ink-3">{(d.author_name ?? []).join(", ")}{d.first_publish_year ? ` · ${d.first_publish_year}` : ""}</span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

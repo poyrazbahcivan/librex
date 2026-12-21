@@ -29,9 +29,22 @@ type Doc = {
   ratings_count?: number; readinglog_count?: number; subject?: string[]; isbn?: string[];
 };
 
+// Open Library searches take one to three seconds, so repeat queries are answered from memory for an hour.
+const searchCache = new Map<string, { at: number; docs: Doc[] }>();
+const SEARCH_TTL = 60 * 60_000;
+
 export async function searchOpenLibrary(q: string, limit = 10): Promise<Doc[]> {
+  const key = `${limit}:${q.trim().toLowerCase()}`;
+  const hit = searchCache.get(key);
+  if (hit && Date.now() - hit.at < SEARCH_TTL) return hit.docs;
   const data = (await ol(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=${limit}&fields=${FIELDS}`)) as { docs?: Doc[] } | null;
-  return (data?.docs ?? []).filter((d) => d.title && d.author_name?.length);
+  const docs = (data?.docs ?? []).filter((d) => d.title && d.author_name?.length);
+  // Failed lookups are not cached, so a brief outage does not stick for an hour.
+  if (data) {
+    if (searchCache.size >= 500) searchCache.delete(searchCache.keys().next().value!);
+    searchCache.set(key, { at: Date.now(), docs });
+  }
+  return docs;
 }
 
 const inflight = new Map<string, Promise<string | null>>();
