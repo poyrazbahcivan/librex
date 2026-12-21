@@ -44,9 +44,11 @@ export function ProgressLine({ workId, title, total, value, stops }: { workId: s
         <span role="status" className={error ? "font-semibold text-danger" : "text-ink-3"}>
           {pending ? "Saving…" : error ? error : saved === page ? "Saved" : ""}
         </span>
-        <Link href={`/books/${workId}#finish`} className="ml-auto font-bold underline decoration-accent decoration-2">
-          Finish
-        </Link>
+        {(value > 0 || saved !== null) && (
+          <Link href={`/books/${workId}#finish`} className="ml-auto font-bold underline decoration-accent decoration-2">
+            Finish
+          </Link>
+        )}
       </div>
     </div>
   );

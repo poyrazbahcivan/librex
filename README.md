@@ -15,6 +15,12 @@ Choose **Try the demo** for a private sample library that expires after 24 hours
 - Discover books by genre, mood, pace, length or a natural-language description. The model runs on the host.
 - Create lists, answer prompts, schedule club checkpoints and exchange physical books without credits or payments.
 
+## Desk display
+
+`hardware/librex-eink` is firmware for an ESP32 with a 4.2 inch e-paper panel. It calls `GET /api/v1/me/display` with a personal key, draws your current books and yearly goal as lines, then deep-sleeps. The layout code is plain C++ tested on the host (`make test`), CI compiles the firmware with PlatformIO, and the API page previews your own panel. Parts, wiring and setup are in [its README](hardware/librex-eink/README.md).
+
+Librex also installs as an app from the browser. A service worker keeps recently opened pages available offline and clears its cache when you sign out.
+
 ## Run locally
 
 Use Node 22, npm and a writable local disk. The native SQLite module needs a matching Node ABI. The initial seed contacts Open Library. The first embedding pass downloads a quantized model, then uses the local cache.

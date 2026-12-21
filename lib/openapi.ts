@@ -38,6 +38,23 @@ export const openapi = {
     "/users/{username}": { get: { summary: "A public reader's profile summary", parameters: [userParam], responses: { 200: ok({ type: "object" }), 404: err } } },
     "/users/{username}/reading": { get: { summary: "What a public reader is reading now, with page progress", parameters: [userParam], responses: { 200: ok({ type: "object", properties: { reading: { type: "array", items: entry } } }), 404: err } } },
     "/me": { get: { summary: "The key owner's profile", security: [{ key: [] }], responses: { 200: ok({ type: "object" }), 401: err } } },
+    "/me/display": {
+      get: {
+        summary: "Compact ASCII payload for small displays: up to 3 books in progress and the yearly goal with today's even-pace mark",
+        security: [{ key: [] }],
+        responses: {
+          200: ok({
+            type: "object",
+            properties: {
+              v: { const: 1 }, name: { type: "string" }, refresh_s: { type: "integer" },
+              reading: { type: "array", maxItems: 3, items: { type: "object", properties: { title: { type: "string" }, author: { type: "string" }, page: { type: "integer" }, pages: { type: "integer" } } } },
+              goal: { type: ["object", "null"], properties: { kind: { enum: ["books", "pages"] }, target: { type: "integer" }, done: { type: "integer" }, expected: { type: "number" } } },
+            },
+          }),
+          401: err,
+        },
+      },
+    },
     "/me/library": { get: { summary: "Your library", security: [{ key: [] }], parameters: [{ name: "status", in: "query", schema: { enum: ["want", "reading", "read", "dnf"] } }], responses: { 200: ok({ type: "object", properties: { results: { type: "array", items: entry } } }), 401: err } } },
     "/me/library/{id}": {
       put: {

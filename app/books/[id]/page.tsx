@@ -261,7 +261,7 @@ export default async function BookPage({ params }: Params) {
             )}
           </section>
 
-          {user && (
+          {user && entry && entry.status !== "want" && (
             <section id="finish" aria-labelledby="finish-h" className="scroll-mt-8 rounded-3xl border-2 border-line bg-surface p-5 sm:p-7">
               <h2 id="finish-h" className="text-2xl font-black">{entry?.status === "read" ? "Your finish" : "Reached the end of the line?"}</h2>
               <p className="mt-1 text-ink-3">Rate it, tag how it felt, and keep one line for yourself.</p>

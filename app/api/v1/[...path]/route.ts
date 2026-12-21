@@ -2,11 +2,12 @@ import { z } from "zod";
 import { db } from "@/lib/server/db";
 import { ApiError, apiError, json, keyUser, limit, preflight } from "@/lib/server/api";
 import {
-  bookByIsbn, communityRating, getBook, library, readerCounts, searchBooks, similarBooks, tagTally, userByName, warningTally,
+  bookByIsbn, communityRating, getBook, goalFor, library, readerCounts, searchBooks, similarBooks, tagTally, userByName, warningTally,
 } from "@/lib/server/queries";
 import { importByIsbn } from "@/lib/server/openlibrary";
 import { exportUser } from "@/lib/server/export";
 import { STATUS_LABEL } from "@/lib/types";
+import { displayPayload } from "@/lib/display";
 
 // The public REST API. Spec: /api/v1/openapi.json, docs: /developers.
 type Ctx = { req: Request; url: URL; parts: string[]; auth: { userId: number; keyId: number } | null; body: () => Promise<unknown> };
@@ -89,6 +90,14 @@ const routes: [string, RegExp, (c: Ctx, m: RegExpExecArray) => Promise<unknown> 
     const id = me(c);
     const u = db.prepare("SELECT username, display_name AS name, bio, is_private FROM users WHERE id = ?").get(id);
     return u;
+  }],
+  // Compact, ASCII-only payload for microcontrollers (see hardware/librex-eink).
+  ["GET", /^me\/display$/, (c) => {
+    const id = me(c);
+    const u = db.prepare("SELECT display_name FROM users WHERE id = ?").get(id) as { display_name: string };
+    const now = new Date();
+    const g = goalFor(id, now.getUTCFullYear());
+    return displayPayload(u.display_name, library(id, "reading"), g.goal, g.done, now);
   }],
   ["GET", /^me\/library$/, (c) => {
     const id = me(c);

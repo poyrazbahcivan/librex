@@ -96,3 +96,40 @@ test("scanner manual fallback finds a known ISBN and generates a share card", as
   expect(card.headers()["content-type"]).toContain("image/png");
   expect((await card.body()).readUInt32BE(16)).toBe(1200);
 });
+
+test("desk display: an API key reads the compact payload and the API page previews the panel", async ({ page }) => {
+  const name = `dsp${Date.now().toString(36)}`;
+  await page.goto("/signup");
+  await page.getByLabel("Username").fill(name);
+  await page.getByLabel("Your name", { exact: true }).fill("Desk Reader");
+  await page.getByLabel("Email").fill(`${name}@example.com`);
+  await page.getByLabel(/^Password/).fill("correct horse battery");
+  await page.getByRole("button", { name: /create account/i }).click();
+  await page.waitForURL("**/library?welcome=1");
+
+  await page.goto("/books/OL893414W");
+  await page.getByRole("radio", { name: "Reading", exact: true }).click();
+  const dot = page.getByRole("slider", { name: "Your page in Dune" });
+  await dot.focus();
+  await page.keyboard.press("PageUp");
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+
+  await page.goto("/settings");
+  await page.getByLabel("Key name").fill("desk display");
+  await page.getByRole("button", { name: "Create key" }).click();
+  const key = (await page.locator("code.select-all").textContent())!.trim();
+  expect(key).toMatch(/^lx_/);
+
+  const unauth = await page.request.get("/api/v1/me/display");
+  expect(unauth.status()).toBe(401);
+  const res = await page.request.get("/api/v1/me/display", { headers: { Authorization: `Bearer ${key}` } });
+  expect(res.ok()).toBe(true);
+  const text = await res.text();
+  expect(text).toMatch(/^[\x20-\x7e\s]*$/);
+  const body = JSON.parse(text);
+  expect(body).toMatchObject({ v: 1, name: "Desk Reader", refresh_s: 1800 });
+  expect(body.reading[0]).toMatchObject({ title: "Dune", page: 10, pages: 604 });
+
+  await page.goto("/developers#display");
+  await expect(page.getByRole("img", { name: "Preview of the e-ink desk display" })).toBeVisible();
+});

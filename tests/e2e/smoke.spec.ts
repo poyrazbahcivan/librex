@@ -23,3 +23,15 @@ test("unknown pages return 404 with the custom page", async ({ page }) => {
   const res = await page.goto("/books/OL0000000000W-nope");
   expect(res?.status()).toBe(404);
 });
+
+test("installable: manifest, icons and service worker are served", async ({ request }) => {
+  const m = await request.get("/manifest.webmanifest");
+  expect(m.ok()).toBe(true);
+  const manifest = await m.json();
+  expect(manifest.display).toBe("standalone");
+  for (const icon of manifest.icons) expect((await request.get(icon.src)).ok()).toBe(true);
+  const sw = await request.get("/sw.js");
+  expect(sw.ok()).toBe(true);
+  expect(sw.headers()["cache-control"]).toContain("no-cache");
+  expect((await request.get("/offline")).ok()).toBe(true);
+});

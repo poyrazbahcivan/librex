@@ -68,6 +68,7 @@ export default function About() {
             ["Data", `SQLite ${h.sqlite} with FTS5. ${h.catalog.books.toLocaleString("en-US")} books and ${h.catalog.isbns.toLocaleString("en-US")} ISBNs ingested from Open Library by a resumable, rate-limited pipeline.`],
             ["Recommendations", `${h.catalog.vectors.toLocaleString("en-US")} books embedded with all-MiniLM-L6-v2 (384 dimensions) on this server. Personal picks average your library's vectors, weighted by your ratings.`],
             ["Security", "scrypt password hashes, hashed session and API tokens, origin checks on every write, rate limits, a strict content security policy, and a systemd sandbox around the process."],
+            ["Hardware", "An ESP32 e-paper desk display reads a compact API endpoint, draws your books as lines with the same layout as the site, and deep-sleeps between refreshes. Its layout code is unit-tested on the host."],
             ["Quality", "Unit tests for ranking, matching, taste match and spoiler gating; end-to-end browser tests with accessibility checks; CI on every push."],
           ].map(([k, v]) => (
             <div key={k}>

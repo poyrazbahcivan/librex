@@ -11,6 +11,8 @@ Report issues privately to the repository owner. Include the affected route and 
 - Private profiles hide profiles, reviews and passages. Individual hidden books also leave public reading views, counts, widgets and year summaries. Discussion, club participation, votes, explicit passage sharing, lists and swaps have independent audiences. Unlisted clubs are accessible by link.
 - Demo accounts expire in 24 hours. New demos and a daily maintenance timer purge expired records. The server may send book searches, bibliographic fields and ISBNs to Open Library. Inference runs locally.
 - Keep data, models, application logs, browser traces, backups and environment files outside Git and public web roots. Protect backups like the database. Removal from the running database does not erase backups.
+- The service worker caches only same-origin GET pages and static files, never the API, auth, export, demo or image routes. Sign-out sends Clear-Site-Data to remove cached pages and the worker from that browser.
+- The e-ink display stores its API key and Wi-Fi password in a git-ignored `config.h` on the device. It verifies the server against a pinned root certificate and has no insecure TLS mode. Give each device its own key and revoke it if the board is lost: anyone with the flash contents holds that key.
 
 ## Before release
 

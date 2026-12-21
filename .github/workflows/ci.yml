@@ -23,3 +23,18 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: hardware/librex-eink
+    steps:
+      - uses: actions/checkout@v4
+      - run: make test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "platformio>=6.1,<7"
+      - run: cp include/config.example.h include/config.h
+      - run: pio run
