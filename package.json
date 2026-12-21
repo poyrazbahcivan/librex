@@ -1,0 +1,58 @@
+{
+  "name": "librex",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A reading tracker with real data, spoiler-safe discussion and on-device recommendations.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1 -p 3210",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "node scripts/browser-tests.mjs",
+    "db:migrate": "node --import tsx scripts/migrate.ts",
+    "seed:catalog": "node --import tsx scripts/seed-catalog.ts",
+    "seed:embed": "node --import tsx scripts/embed-catalog.ts",
+    "postinstall": "node -e \"require('fs').mkdirSync('public/vendor',{recursive:true});require('fs').copyFileSync('node_modules/zxing-wasm/dist/reader/zxing_reader.wasm','public/vendor/zxing_reader.wasm')\"",
+    "seed:genres": "node --import tsx scripts/regenre.ts"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "barcode-detector": "^3.2.6",
+    "better-sqlite3": "^13.2.0",
+    "lucide-react": "^1.94.0",
+    "next": "^15.5.31",
+    "papaparse": "^5.7.2",
+    "react": "19.2",
+    "react-dom": "19.2",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/eslintrc": "^3.3.7",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^22.20.8",
+    "@types/papaparse": "^5.5.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.31",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "postcss": "^8.5.35"
+  }
+}
