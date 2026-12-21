@@ -24,6 +24,13 @@ int main() {
   }
   assert(bookTop(5, 3, true) == bookTop(2, 3, true));  // index clamps
 
+  // Rows fit in the tightest slot (three books and a goal) with the halo clear of the author line.
+  {
+    const int slot = bookTop(1, 3, true) - bookTop(0, 3, true);
+    assert(LINE_DY + HALO_R < slot);
+    assert(LINE_DY - HALO_R > AUTHOR_DY + 4);
+  }
+
   // fitToWidth
   assert(fitToWidth("Dune", 100, mono6) == "Dune");
   assert(fitToWidth("The Hitchhiker's Guide to the Galaxy", 60, mono6) == "The Hit...");

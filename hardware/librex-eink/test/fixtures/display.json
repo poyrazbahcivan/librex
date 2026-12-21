@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "name": "Demo reader",
+  "reading": [
+    {
+      "title": "The Lightning Thief",
+      "author": "Rick Riordan",
+      "page": 238,
+      "pages": 384
+    },
+    {
+      "title": "Steve Jobs",
+      "author": "Walter Isaacson",
+      "page": 186,
+      "pages": 664
+    },
+    {
+      "title": "We Were Never Meant To Be",
+      "author": "Palle Vasu",
+      "page": 93,
+      "pages": 207
+    }
+  ],
+  "goal": {
+    "kind": "books",
+    "target": 24,
+    "done": 14,
+    "expected": 23.3
+  },
+  "refresh_s": 1800
+}

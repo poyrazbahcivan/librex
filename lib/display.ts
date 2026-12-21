@@ -55,7 +55,7 @@ export function displayPayload(
 }
 
 // Panel geometry, mirrored from hardware/librex-eink/include/layout.h so the web preview matches the device.
-export const PANEL = { W: 400, H: 300, MARGIN: 16, LINE_X0: 24, LINE_X1: 376 } as const;
+export const PANEL = { W: 400, H: 300, MARGIN: 16, LINE_X0: 24, LINE_X1: 376, TITLE_DY: 17, AUTHOR_DY: 33, LINE_DY: 48, DOT_R: 7, HALO_R: 10 } as const;
 
 export function dotX(x0: number, x1: number, page: number, pages: number): number {
   if (pages <= 0 || x1 <= x0) return x0;

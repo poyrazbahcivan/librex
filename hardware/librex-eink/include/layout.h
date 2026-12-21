@@ -16,6 +16,14 @@ constexpr int LINE_X0 = MARGIN + 8;           // leave room for the start ring
 constexpr int LINE_X1 = W - MARGIN - 8;       // and the end ring
 constexpr int MAX_BOOKS = 3;
 
+// Rows inside one book slot (offsets from bookTop). A slot is 60 px with three books and a goal,
+// so everything below must end by +59: the halo spans LINE_DY +/- HALO_R.
+constexpr int TITLE_DY = 17;   // title and page count baseline
+constexpr int AUTHOR_DY = 33;  // author baseline (descenders reach about +37)
+constexpr int LINE_DY = 48;    // track centre
+constexpr int DOT_R = 7;
+constexpr int HALO_R = 10;
+
 /** x of the "you are here" dot for page/pages on a line from x0 to x1. Clamped; pages <= 0 puts it at the start. */
 inline int dotX(int x0, int x1, long page, long pages) {
   if (pages <= 0 || x1 <= x0) return x0;

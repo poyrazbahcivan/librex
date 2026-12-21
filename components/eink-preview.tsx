@@ -10,8 +10,8 @@ function Line({ y, value, total }: { y: number; value: number; total: number }) 
       <rect x={x0} y={y - 2} width={x1 - x0} height={5} fill={B} />
       <circle cx={x0} cy={y} r={5} fill={Wh} stroke={B} strokeWidth={3} />
       <circle cx={x1} cy={y} r={5} fill={Wh} stroke={B} strokeWidth={3} />
-      <circle cx={dx} cy={y} r={11} fill={Wh} />
-      <circle cx={dx} cy={y} r={8} fill={B} />
+      <circle cx={dx} cy={y} r={PANEL.HALO_R} fill={Wh} />
+      <circle cx={dx} cy={y} r={PANEL.DOT_R} fill={B} />
     </g>
   );
 }
@@ -31,10 +31,10 @@ export function EinkPreview({ p }: { p: DisplayPayload }) {
         const top = bookTop(i, p.reading.length, !!g);
         return (
           <g key={i}>
-            <text x={M} y={top + 20} fontSize={13} fontWeight={700} fill={B}>{b.title.length > 34 ? b.title.slice(0, 31) + "..." : b.title}</text>
-            <text x={W - M} y={top + 20} fontSize={12} textAnchor="end" fill={B}>p. {b.page} / {b.pages}</text>
-            <text x={M} y={top + 38} fontSize={12} fill={B}>{b.author}</text>
-            <Line y={top + 56} value={b.page} total={b.pages} />
+            <text x={M} y={top + PANEL.TITLE_DY} fontSize={13} fontWeight={700} fill={B}>{b.title.length > 34 ? b.title.slice(0, 31) + "..." : b.title}</text>
+            <text x={W - M} y={top + PANEL.TITLE_DY} fontSize={12} textAnchor="end" fill={B}>p. {b.page} / {b.pages}</text>
+            <text x={M} y={top + PANEL.AUTHOR_DY} fontSize={12} fill={B}>{b.author}</text>
+            <Line y={top + PANEL.LINE_DY} value={b.page} total={b.pages} />
           </g>
         );
       })}

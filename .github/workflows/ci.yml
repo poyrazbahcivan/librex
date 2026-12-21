@@ -31,10 +31,11 @@ jobs:
         working-directory: hardware/librex-eink
     steps:
       - uses: actions/checkout@v4
-      - run: make test
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install "platformio>=6.1,<7"
+      - run: pio pkg install
+      - run: make test
       - run: cp include/config.example.h include/config.h
       - run: pio run
