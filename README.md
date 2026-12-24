@@ -74,4 +74,4 @@ Use `npm run build` and `npm start -- -p 3210` for a local production build. Set
 
 [Security](SECURITY.md)
 
-The application code is [MIT licensed](LICENSE). The [bundled fonts](assets/OFL.txt) use the SIL Open Font License. Open Library metadata and cover artwork, model weights, and third-party dependencies retain their respective terms.
+Librex is source-available, not open source: free for personal and noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE); commercial use needs a licence from the author, and the name and logo are not licensed. The [bundled fonts](assets/OFL.txt) use the SIL Open Font License. Open Library metadata and cover artwork, model weights, and third-party dependencies retain their respective terms.
